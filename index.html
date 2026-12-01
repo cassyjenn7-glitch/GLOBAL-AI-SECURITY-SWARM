@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>GLOBAL AI SECURITY SWARM</title>
+
+  <style>
+    :root {
+      --bg: #090909;
+      --panel: #151515;
+      --gold: #d7b56d;
+      --text: #f5f5f5;
+      --muted: #a5a5a5;
+      --border: #333;
+      --green: #57d68d;
+      --red: #ff7777;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 22px 6%;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      color: var(--gold);
+      font-size: 21px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .status {
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    main {
+      width: 90%;
+      max-width: 1250px;
+      margin: 35px auto;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      color: var(--gold);
+      font-size: clamp(25px, 4vw, 36px);
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .notice {
+      background: #241d10;
+      border: 1px solid #705b30;
+      border-radius: 9px;
+      padding: 15px;
+      margin: 22px 0;
+      color: #ead6a9;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    .section-title {
+      color: var(--gold);
+      font-size: 19px;
+      margin: 30px 0 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 21px;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      color: var(--gold);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .number {
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .module {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .module button,
+    .action-button {
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--gold);
+      cursor: pointer;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .module button:hover,
+    .action-button:hover {
+      background: var(--gold);
+      color: #090909;
+    }
+
+    .activity {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      line-height: 1.8;
+    }
+
+    .activity p {
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 1px solid #292929;
+      padding: 8px 0;
+    }
+
+    .activity strong {
+      color: var(--gold);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    #message {
+      color: var(--green);
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 50px;
+      padding: 25px 6%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      main {
+        width: 92%;
+        margin-top: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">GLOBAL AI SECURITY SWARM</div>
+    <div class="status">● DEMO SYSTEM ONLINE</div>
+  </header>
+
+  <main>
+
+    <section class="welcome">
+      <h1>Global Security Command Center</h1>
+      <p>
+        Intelligent security monitoring, threat awareness and financial
+        technology protection under GLOBAL TECHNOLOGIES GROUP.
+      </p>
+    </section>
+
+    <div class="notice">
+      <strong>DEMONSTRATION MODE:</strong>
+      This initial dashboard uses sample information only. It does not
+      connect to banks, mobile money providers, payment gateways or
+      external systems. Real security testing will require verified
+      authorization and approved scope.
+    </div>
+
+    <h2 class="section-title">Security Overview</h2>
+
+    <section class="grid">
+      <div class="card">
+        <h3>System Status</h3>
+        <div class="number">ONLINE</div>
+        <div class="description">Demo dashboard is running.</div>
+      </div>
+
+      <div class="card">
+        <h3>Threat Alerts</h3>
+        <div class="number" id="alertCount">0</div>
+        <div class="description">Sample alerts for demonstration.</div>
+      </div>
+
+      <div class="card">
+        <h3>Protected Environments</h3>
+        <div class="number">0</div>
+        <div class="description">No external environments connected.</div>
+      </div>
+
+      <div class="card">
+        <h3>Security Agents</h3>
+        <div class="number">01</div>
+        <div class="description">Initial dashboard module.</div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Security Divisions</h2>
+
+    <section class="grid">
+
+      <div class="card module">
+        <h3>AI Cybersecurity</h3>
+        <p class="description">
+          Security monitoring, vulnerability management and
+          authorized security assessment.
+        </p>
+        <button onclick="showModule('AI Cybersecurity')">Open Division</button>
+      </div>
+
+      <div class="card module">
+        <h3>Financial Security</h3>
+        <p class="description">
+          Protection concepts for banks, financial APIs,
+          digital wallets and payment systems.
+        </p>
+        <button onclick="showModule('Financial Security')">Open Division</button>
+      </div>
+
+      <div class="card module">
+        <h3>Mobile Money Security</h3>
+        <p class="description">
+          Fraud awareness, transaction monitoring and
+          mobile money security controls.
+        </p>
+        <button onclick="showModule('Mobile Money Security')">Open Division</button>
+      </div>
+
+      <div class="card module">
+        <h3>Banking Security</h3>
+        <p class="description">
+          Banking risk monitoring, access security and
+          authorized financial system protection.
+        </p>
+        <button onclick="showModule('Banking Security')">Open Division</button>
+      </div>
+
+      <div class="card module">
+        <h3>AI Fraud Detection</h3>
+        <p class="description">
+          Demonstration tools for identifying suspicious
+          transaction patterns and fraud indicators.
+        </p>
+        <button onclick="showModule('AI Fraud Detection')">Open Division</button>
+      </div>
+
+      <div class="card module">
+        <h3>Global Threat Intelligence</h3>
+        <p class="description">
+          A future platform for analyzing authorized
+          threat intelligence and security reports.
+        </p>
+        <button onclick="showModule('Global Threat Intelligence')">Open Division</button>
+      </div>
+
+    </section>
+
+    <h2 class="section-title">Security Activity</h2>
+
+    <section class="activity">
+      <p><strong>System:</strong> Demo dashboard initialized.</p>
+      <p><strong>Security:</strong> External connections disabled.</p>
+      <p><strong>Authorization:</strong> No security tests running.</p>
+      <p><strong>Monitoring:</strong> Sample activity only.</p>
+
+      <div class="controls">
+        <button class="action-button" onclick="runDemo()">
+          Run Demo Check
+        </button>
+        <button class="action-button" onclick="resetDemo()">
+          Reset Demo
+        </button>
+      </div>
+
+      <div id="message" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>GLOBAL AI SECURITY SWARM</strong><br>
+    A GLOBAL TECHNOLOGIES GROUP initiative.<br>
+    Humanity. Security. Innovation.<br>
+    © <span id="year"></span> GLOBAL TECHNOLOGIES GROUP. All rights reserved.
+  </footer>
+
+  <script>
+    let alerts = 0;
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function showModule(name) {
+      document.getElementById("message").textContent =
+        name + " selected. This division will be developed in the next stage.";
+    }
+
+    function runDemo() {
+      alerts = 1;
+      document.getElementById("alertCount").textContent = alerts;
+      document.getElementById("message").textContent =
+        "Demo check completed. No real systems were scanned or tested.";
+    }
+
+    function resetDemo() {
+      alerts = 0;
+      document.getElementById("alertCount").textContent = alerts;
+      document.getElementById("message").textContent =
+        "Demo dashboard has been reset.";
+    }
+  </script>
+
+</body>
+</html>
