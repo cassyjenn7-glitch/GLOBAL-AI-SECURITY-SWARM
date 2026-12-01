@@ -374,7 +374,253 @@
       document.getElementById("message").textContent =
         "Demo dashboard has been reset.";
     }
-  </script>
+    
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ==========================================
+  // GLOBAL AI SECURITY SWARM
+  // SUPABASE WEBSITE CONNECTION
+  // ==========================================
 
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  let alerts = 0;
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  // Add the live agent and login area.
+  const commandCenter = document.createElement("section");
+
+  commandCenter.innerHTML = `
+    <h2 class="section-title">Central Command Center</h2>
+
+    <div class="card">
+      <h3>Administrator Login</h3>
+      <p class="description">
+        Sign in using your Supabase administrator account.
+      </p>
+
+      <form id="loginForm" style="margin-top:15px">
+        <input
+          id="adminEmail"
+          type="email"
+          placeholder="Administrator email"
+          required
+          style="width:100%;padding:12px;margin-bottom:10px"
+        >
+
+        <input
+          id="adminPassword"
+          type="password"
+          placeholder="Password"
+          required
+          style="width:100%;padding:12px;margin-bottom:10px"
+        >
+
+        <button class="action-button" type="submit">
+          Sign In
+        </button>
+      </form>
+
+      <button id="logoutButton"
+        class="action-button"
+        style="display:none;margin-top:12px">
+        Sign Out
+      </button>
+
+      <p id="connectionMessage"
+        aria-live="polite"
+        style="margin-top:15px;color:#d7b56d">
+        Waiting for administrator login.
+      </p>
+    </div>
+
+    <h2 class="section-title">Live AI Agent Registry</h2>
+
+    <div id="liveAgents" class="grid">
+      <div class="card">
+        <p class="description">
+          Sign in to load your registered agents.
+        </p>
+      </div>
+    </div>
+  `;
+
+  const activitySection = document.querySelector(".activity");
+
+  activitySection.parentNode.insertBefore(
+    commandCenter,
+    activitySection
+  );
+
+  const loginForm = document.getElementById("loginForm");
+  const logoutButton = document.getElementById("logoutButton");
+  const connectionMessage = document.getElementById("connectionMessage");
+  const liveAgents = document.getElementById("liveAgents");
+
+  // Load organization and registered agents.
+  async function loadAgents() {
+    connectionMessage.textContent =
+      "Connected. Loading your security agents...";
+
+    const { data: organization, error: orgError } =
+      await supabaseClient
+        .from("organizations")
+        .select("id,name")
+        .eq("slug", "global-ai-security-swarm")
+        .single();
+
+    if (orgError) {
+      connectionMessage.textContent =
+        "Could not load organization: " + orgError.message;
+      return;
+    }
+
+    const { data: agents, error: agentError } =
+      await supabaseClient
+        .from("security_agents")
+        .select("id,agent_name,agent_type,status,created_at")
+        .eq("org_id", organization.id)
+        .order("created_at");
+
+    if (agentError) {
+      connectionMessage.textContent =
+        "Could not load agents: " + agentError.message;
+      return;
+    }
+
+    liveAgents.innerHTML = "";
+
+    if (!agents || agents.length === 0) {
+      liveAgents.innerHTML =
+        "<div class='card'>No registered agents found.</div>";
+      return;
+    }
+
+    agents.forEach(function(agent) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = agent.agent_name;
+
+      const type = document.createElement("p");
+      type.className = "description";
+      type.textContent = "Division: " + agent.agent_type;
+
+      const status = document.createElement("p");
+      status.style.marginTop = "12px";
+      status.style.color =
+        agent.status === "active" ? "#57d68d" : "#d7b56d";
+      status.textContent =
+        "Status: " + agent.status.toUpperCase();
+
+      card.append(heading, type, status);
+      liveAgents.appendChild(card);
+    });
+
+    connectionMessage.textContent =
+      "Successfully connected. " + agents.length +
+      " registered agents loaded.";
+  }
+
+  // Administrator login.
+  loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    connectionMessage.textContent = "Signing in...";
+
+    const email = document.getElementById("adminEmail").value;
+    const password = document.getElementById("adminPassword").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    document.getElementById("adminPassword").value = "";
+
+    if (error) {
+      connectionMessage.textContent =
+        "Login failed: " + error.message;
+      return;
+    }
+
+    loginForm.style.display = "none";
+    logoutButton.style.display = "inline-block";
+
+    connectionMessage.textContent =
+      "Signed in as " + data.user.email;
+
+    await loadAgents();
+  });
+
+  // Administrator logout.
+  logoutButton.addEventListener("click", async function() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      connectionMessage.textContent =
+        "Sign out failed: " + error.message;
+      return;
+    }
+
+    loginForm.style.display = "block";
+    logoutButton.style.display = "none";
+
+    liveAgents.innerHTML =
+      "<div class='card'>Sign in to load your agents.</div>";
+
+    connectionMessage.textContent = "You have signed out.";
+  });
+
+  // Check for an existing authenticated session.
+  async function checkSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+      connectionMessage.textContent =
+        "Session error: " + error.message;
+      return;
+    }
+
+    if (data.session) {
+      loginForm.style.display = "none";
+      logoutButton.style.display = "inline-block";
+      await loadAgents();
+    }
+  }
+
+  checkSession();
+
+  // Existing dashboard functions.
+  function showModule(name) {
+    document.getElementById("message").textContent =
+      name + " selected. Development is pending.";
+  }
+
+  function runDemo() {
+    alerts = 1;
+    document.getElementById("alertCount").textContent = alerts;
+    document.getElementById("message").textContent =
+      "Demo check completed. No real systems were scanned.";
+  }
+
+  function resetDemo() {
+    alerts = 0;
+    document.getElementById("alertCount").textContent = alerts;
+    document.getElementById("message").textContent =
+      "Demo dashboard has been reset.";
+  }
+</script>
+
+  
 </body>
 </html>
