@@ -465,71 +465,185 @@ const SUPABASE_URL = "https://sncbrhknfnwrttvgwprk.supabase.co";
   const connectionMessage = document.getElementById("connectionMessage");
   const liveAgents = document.getElementById("liveAgents");
 
-  // Load organization and registered agents.
-  async function loadAgents() {
+ 
+async function loadAgents() {
+  connectionMessage.textContent =
+    "Connected. Loading Command Center data...";
+
+  // Find this organization's database ID.
+  const { data: organization, error: orgError } =
+    await supabaseClient
+      .from("organizations")
+      .select("id,name")
+      .eq("slug", "global-ai-security-swarm")
+      .single();
+
+  if (orgError) {
     connectionMessage.textContent =
-      "Connected. Loading your security agents...";
+      "Organization error: " + orgError.message;
+    return;
+  }
 
-    const { data: organization, error: orgError } =
-      await supabaseClient
-        .from("organizations")
-        .select("id,name")
-        .eq("slug", "global-ai-security-swarm")
-        .single();
+  const orgId = organization.id;
 
-    if (orgError) {
+  // Load registered security agents.
+  const { data: agents, error: agentError } =
+    await supabaseClient
+      .from("security_agents")
+      .select("id,agent_name,agent_type,status,created_at")
+      .eq("org_id", orgId)
+      .order("created_at");
+
+  if (agentError) {
+    connectionMessage.textContent =
+      "Agent error: " + agentError.message;
+    return;
+  }
+
+  liveAgents.replaceChildren();
+
+  (agents || []).forEach(function(agent) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = agent.agent_name;
+
+    const description = document.createElement("p");
+    description.className = "description";
+    description.textContent = "Division: " + agent.agent_type;
+
+    const status = document.createElement("p");
+    status.style.marginTop = "12px";
+    status.style.color =
+      agent.status === "active" ? "#57d68d" : "#d7b56d";
+    status.textContent = "Status: " + agent.status.toUpperCase();
+
+    card.append(heading, description, status);
+    liveAgents.appendChild(card);
+  });
+
+  // Load the four live Command Center data groups.
+  const results = await Promise.all([
+    supabaseClient.from("swarm_projects")
+      .select("id,project_name,status,agent_type,created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(5),
+
+    supabaseClient.from("swarm_agent_tasks")
+      .select("id,task_title,status,priority,created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(5),
+
+    supabaseClient.from("swarm_agent_findings")
+      .select("id,finding_title,severity,status,created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(5),
+
+    supabaseClient.from("swarm_human_approvals")
+      .select("id,requested_action,status,created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(5)
+  ]);
+
+  const labels = [
+    "Projects",
+    "Agent Tasks",
+    "Security Findings",
+    "Human Approvals"
+  ];
+
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].error) {
       connectionMessage.textContent =
-        "Could not load organization: " + orgError.message;
+        labels[i] + " loading error: " + results[i].error.message;
       return;
     }
+  }
 
-    const { data: agents, error: agentError } =
-      await supabaseClient
-        .from("security_agents")
-        .select("id,agent_name,agent_type,status,created_at")
-        .eq("org_id", organization.id)
-        .order("created_at");
+  // Create the live data display.
+  let panel = document.getElementById("swarmLiveData");
 
-    if (agentError) {
-      connectionMessage.textContent =
-        "Could not load agents: " + agentError.message;
-      return;
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "swarmLiveData";
+    panel.style.marginTop = "30px";
+    commandCenter.appendChild(panel);
+  }
+
+  panel.replaceChildren();
+
+  const title = document.createElement("h2");
+  title.className = "section-title";
+  title.textContent = "Live Command Center Records";
+  panel.appendChild(title);
+
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  panel.appendChild(grid);
+
+  function addRecordGroup(titleText, records, getDescription) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      titleText + " (" + records.length + ")";
+
+    card.appendChild(heading);
+
+    if (records.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "description";
+      empty.textContent = "No records yet.";
+      card.appendChild(empty);
     }
 
-    liveAgents.innerHTML = "";
-
-    if (!agents || agents.length === 0) {
-      liveAgents.innerHTML =
-        "<div class='card'>No registered agents found.</div>";
-      return;
-    }
-
-    agents.forEach(function(agent) {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const heading = document.createElement("h3");
-      heading.textContent = agent.agent_name;
-
-      const type = document.createElement("p");
-      type.className = "description";
-      type.textContent = "Division: " + agent.agent_type;
-
-      const status = document.createElement("p");
-      status.style.marginTop = "12px";
-      status.style.color =
-        agent.status === "active" ? "#57d68d" : "#d7b56d";
-      status.textContent =
-        "Status: " + agent.status.toUpperCase();
-
-      card.append(heading, type, status);
-      liveAgents.appendChild(card);
+    records.forEach(function(record) {
+      const item = document.createElement("p");
+      item.className = "description";
+      item.style.marginTop = "12px";
+      item.textContent = getDescription(record);
+      card.appendChild(item);
     });
 
-    connectionMessage.textContent =
-      "Successfully connected. " + agents.length +
-      " registered agents loaded.";
+    grid.appendChild(card);
   }
+
+  addRecordGroup(
+    "Projects",
+    results[0].data || [],
+    r => r.project_name + " — " + r.status
+  );
+
+  addRecordGroup(
+    "Agent Tasks",
+    results[1].data || [],
+    r => r.task_title + " — " + r.status
+  );
+
+  addRecordGroup(
+    "Security Findings",
+    results[2].data || [],
+    r => r.finding_title + " — " + r.severity
+  );
+
+  addRecordGroup(
+    "Human Approvals",
+    results[3].data || [],
+    r => r.requested_action + " — " + r.status
+  );
+
+  connectionMessage.textContent =
+    "Connected successfully. " +
+    (agents || []).length +
+    " agents and four Command Center data groups loaded.";
+}
+
 
   // Administrator login.
   loginForm.addEventListener("submit", async function(event) {
